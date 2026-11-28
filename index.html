@@ -44,6 +44,7 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px;letter-spacing:-.2px}
 .hero::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-60px;bottom:-90px;border:28px solid rgba(255,255,255,.08);pointer-events:none}
 .hero .mut{color:rgba(255,255,255,.75)}
 .hero .grid2>div{background:rgba(255,255,255,.14);border-radius:16px;padding:10px 12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hero .sub{margin-top:10px;font-size:12.5px;color:rgba(255,255,255,.85);position:relative;z-index:1}
 .pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--pri2);color:var(--pri);white-space:nowrap;flex:none}
 .pill.r{background:var(--exp2);color:var(--exp)}.pill.y{background:#fef3c7;color:#b45309}.pill.g{background:var(--inc2);color:#059669}
 @media (prefers-color-scheme:dark){.pill.y{background:#3a2a0a;color:#fbbf24}.pill.g{color:#34d399}}
@@ -62,6 +63,7 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px;letter-spacing:-.2px}
 .ico{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:20px;flex:none}
 .grow{flex:1;min-width:0}.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .amt{font-weight:800;white-space:nowrap;letter-spacing:-.3px}
+.amt small{display:block;font-size:11px;font-weight:600;color:var(--mut);text-align:right;letter-spacing:0}
 .chips{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{border:0;padding:9px 16px;border-radius:99px;background:var(--card);color:var(--mut);font-weight:700;font-size:13.5px;box-shadow:var(--sh);white-space:nowrap;transition:transform .12s}
 .chip.on{background:var(--ink);color:var(--solid)}
@@ -192,10 +194,18 @@ function applyEffect(tx, sign){
   if(tx.type==='cardpay' && tx.card){ const c=cardById(tx.card); if(c) c.debt = Math.max(0, c.debt - sign*tx.amount); }
   if(tx.loan){ const l=loanById(tx.loan); if(l) l.paid = Math.min(l.total, Math.max(0, l.paid + sign)); }
 }
+/* Gider = cebinizden/hesabınızdan fiilen çıkan para:
+   nakit/banka harcamaları + kredi taksitleri + kredi kartı ödemeleri.
+   Kartla yapılan harcama gider sayılmaz, karta borç yazılır; kart ödendiğinde gider olur (çift sayım olmaz). */
+const isCardSpend = t => t.type==='expense' && !!t.card;
+const isOutflow = t => t.type==='cardpay' || (t.type==='expense' && !t.card);
 function monthSum(k){
-  let inc=0, exp=0;
-  S.tx.forEach(t => { if(t.date.slice(0,7)!==k) return; if(t.type==='income') inc+=t.amount; else if(t.type==='expense') exp+=t.amount; });
-  return {inc, exp};
+  let inc=0, exp=0, card=0, cardPay=0;
+  S.tx.forEach(t => { if(t.date.slice(0,7)!==k) return;
+    if(t.type==='income') inc+=t.amount;
+    else if(isOutflow(t)){ exp+=t.amount; if(t.type==='cardpay') cardPay+=t.amount; }
+    else if(isCardSpend(t)) card+=t.amount; });
+  return {inc, exp, card, cardPay};
 }
 function totals(){
   const loans = S.loans.reduce((a,l)=>a+loanDebt(l),0);
@@ -255,14 +265,15 @@ function vOzet(){
     <div class="btns"><button class="btn" onclick="loanSheet()">Kredi ekle</button><button class="btn" onclick="cardSheet()">Kart ekle</button></div>
     <button class="btn w" style="margin-top:10px;background:none" onclick="demo()">Örnek verilerle dene</button></div>`;
   }
-  const {inc,exp} = monthSum(curMonth), net=inc-exp, T=totals();
+  const M = monthSum(curMonth), net=M.inc-M.exp, T=totals();
   let h = `<h1>Cüzdanım</h1>`;
   const lb = S.lastBackup ? days(S.lastBackup.slice(0,10), today()) : null;
   if(lb===null || lb>=14) h += `<div class="banner" onclick="go('ayar')">💾 ${lb===null?'Henüz yedek almadınız.':lb+' gündür yedek almadınız.'} Verilerinizi korumak için dokunun.</div>`;
   h += monthBar();
   h += `<div class="card hero"><div class="mut small">Bu ayki net durum</div><div class="big">${net>=0?'+':''}${TL(net)}</div>
-    <div class="grid2" style="margin-top:12px"><div><div class="mut small">Gelir</div><div class="mid">${TL(inc)}</div></div><div><div class="mut small">Gider</div><div class="mid">${TL(exp)}</div></div></div></div>`;
-  const ratio = inc>0 ? Math.round(T.monthlyLoan/inc*100) : null;
+    <div class="grid2" style="margin-top:12px"><div><div class="mut small">Gelir</div><div class="mid">${TL(M.inc)}</div></div><div><div class="mut small">Gider</div><div class="mid">${TL(M.exp)}</div></div></div>
+    ${M.cardPay||M.card?`<div class="sub">${M.cardPay?`Gidere dahil kart ödemesi: <b>${TL(M.cardPay)}</b>`:''}${M.cardPay&&M.card?'<br>':''}${M.card?`Bu ay kartla harcama: <b>${TL(M.card)}</b> (ödenince gidere yansır)`:''}</div>`:''}</div>`;
+  const ratio = M.inc>0 ? Math.round(T.monthlyLoan/M.inc*100) : null;
   h += `<div class="card"><div class="row sp" style="flex-wrap:wrap;align-items:flex-start"><div><div class="mut small">Toplam borç</div><div class="big exp">${TL(T.all)}</div></div>
     ${ratio!==null?`<span class="pill ${ratio>40?'r':ratio>25?'y':'g'}">Taksit yükü %${ratio}</span>`:''}</div>
     <div class="grid2" style="margin-top:10px"><div><div class="mut small">Krediler (kalan)</div><b>${TL(T.loans)}</b></div><div><div class="mut small">Kredi kartları</div><b>${TL(T.cards)}</b></div></div>
@@ -273,9 +284,9 @@ function vOzet(){
     <div class="grow"><div class="ell"><b>${esc(u.name)}</b></div><div class="small mut">${u.kind} · ${trDate(u.d)}</div></div>
     <div style="text-align:right;flex:none"><div class="amt">${TL(u.amt)}</div>${dueBadge(u.dd)}</div></div>`).join('')+`</div><div class="hint">Ödemek için satıra dokunun.</div>` : `<div class="empty">Yaklaşan ödeme yok 🎉</div>`) + `</div>`;
   h += `<div class="card"><h2>Son 6 ay gelir – gider</h2>${barChart(curMonth)}</div>`;
-  const cat = {}; S.tx.forEach(t=>{ if(t.type==='expense' && t.date.slice(0,7)===curMonth) cat[t.cat]=(cat[t.cat]||0)+t.amount; });
+  const cat = {}; S.tx.forEach(t=>{ if(t.date.slice(0,7)!==curMonth || !isOutflow(t)) return; const k = t.type==='cardpay' ? 'Kredi kartı ödemesi' : t.cat; cat[k]=(cat[k]||0)+t.amount; });
   const ci = Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>({label:k,value:v,color:PAL[i%PAL.length]}));
-  h += `<div class="card"><h2>Bu ayın giderleri</h2>${donut(ci,'Toplam gider',exp)}</div>`;
+  h += `<div class="card"><h2>Bu ayın giderleri</h2>${donut(ci,'Toplam gider',M.exp)}</div>`;
   const di = [...S.loans.filter(l=>loanDebt(l)>0).map(l=>({label:l.name,value:loanDebt(l)})), ...S.cards.filter(c=>c.debt>0).map(c=>({label:c.name+' (kart)',value:c.debt}))]
     .sort((a,b)=>b.value-a.value).map((x,i)=>({...x,color:PAL[(i+3)%PAL.length]}));
   h += `<div class="card"><h2>Borç dağılımı</h2>${donut(di,'Toplam borç',T.all)}</div>`;
@@ -286,17 +297,19 @@ function vHareket(){
   h += `<div class="chips">${[['all','Tümü'],['income','Gelir'],['expense','Gider'],['cardpay','Kart ödemeleri']].map(([k,v])=>`<button class="chip ${filt===k?'on':''}" onclick="filt='${k}';render()">${v}</button>`).join('')}</div>`;
   const list = S.tx.filter(t=>t.date.slice(0,7)===curMonth && (filt==='all'||t.type===filt)).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
   if(!list.length) return h+`<div class="card empty">Bu ay için kayıt yok.<br><br><button class="btn p" onclick="txSheet('expense')">Kayıt ekle</button></div>`;
-  const {inc,exp} = monthSum(curMonth);
-  h += `<div class="card grid2"><div><div class="mut small">Gelir</div><b class="inc">${TL(inc)}</b></div><div><div class="mut small">Gider</div><b class="exp">${TL(exp)}</b></div></div>`;
+  const M = monthSum(curMonth);
+  h += `<div class="card grid2"><div><div class="mut small">Gelir</div><b class="inc">${TL(M.inc)}</b></div><div><div class="mut small">Gider</div><b class="exp">${TL(M.exp)}</b></div></div>`;
   h += `<div class="card list">` + list.map(t=>{
-    const c = t.card && cardById(t.card), isInc=t.type==='income', isPay=t.type==='cardpay';
+    const c = t.card && cardById(t.card), isInc=t.type==='income', isPay=t.type==='cardpay', isCard=isCardSpend(t);
     const title = isPay ? 'Kart ödemesi' : t.cat;
     const sub = [trDate(t.date), t.note, c?('💳 '+c.name):''].filter(Boolean).map(esc).join(' · ');
-    const bg = isInc?'var(--inc2)':isPay?'var(--pri2)':'var(--exp2)';
+    const bg = isInc?'var(--inc2)':isCard?'var(--pri2)':'var(--exp2)';
+    const amt = isInc ? `<div class="amt inc">+${TL(t.amount)}</div>`
+      : isCard ? `<div class="amt" style="color:var(--mut)">${TL(t.amount)}<small>karta yazıldı</small></div>`
+      : `<div class="amt exp">−${TL(t.amount)}</div>`;
     return `<div class="it" onclick="txSheet(null,'${t.id}')"><div class="ico" style="background:${bg}">${isPay?'💳':(ICON[t.cat]||'•')}</div>
-      <div class="grow"><div class="ell"><b>${esc(title)}</b></div><div class="small mut ell">${sub}</div></div>
-      <div class="amt ${isInc?'inc':isPay?'':'exp'}">${isInc?'+':isPay?'':'−'}${TL(t.amount)}</div></div>`;
-  }).join('') + `</div><div class="hint">Düzenlemek veya silmek için kayda dokunun. Kart ödemeleri gider toplamına eklenmez; harcama, karta yazıldığı anda gider sayılır.</div>`;
+      <div class="grow"><div class="ell"><b>${esc(title)}</b></div><div class="small mut ell">${sub}</div></div>${amt}</div>`;
+  }).join('') + `</div><div class="hint">Düzenlemek veya silmek için kayda dokunun. Kartla yapılan harcamalar kart borcuna yazılır; karta ödeme yaptığınızda bu ödeme gider olarak sayılır.</div>`;
   return h;
 }
 function vKredi(){
@@ -354,14 +367,15 @@ $('ov').onclick = closeSheet;
 const val = id => $(id).value;
 function txSheet(type, id, cardId){
   const t = id ? S.tx.find(x=>x.id===id) : null;
-  if(t && t.type==='cardpay') return payCardSheet(t.card, t.id);
+  if(t && t.type==='cardpay'){ if(cardById(t.card)) return payCardSheet(t.card, t.id); if(confirm('Silinmiş bir karta ait ödeme kaydı. Silinsin mi?')){ S.tx=S.tx.filter(x=>x!==t); save(); } return; }
   type = t ? t.type : type;
   const cur = t || {amount:'', cat:'', date:today(), note:'', card:cardId||''};
   const opts = (tp) => CATS[tp].map(c=>`<option ${c===cur.cat?'selected':''}>${c}</option>`).join('');
   openSheet(`<div class="seg"><button id="sgI" class="${type==='income'?'on':''}">Gelir</button><button id="sgE" class="${type==='expense'?'on':''}">Gider</button></div>
     <label>Tutar (₺)</label><input id="fA" inputmode="decimal" placeholder="0" value="${cur.amount}">
     <label>Kategori</label><select id="fC">${opts(type)}</select>
-    <div id="cardRow" style="display:${type==='expense'&&S.cards.length?'block':'none'}"><label>Ödeme şekli</label><select id="fK"><option value="">Nakit / Banka hesabı</option>${S.cards.map(c=>`<option value="${c.id}" ${c.id===cur.card?'selected':''}>💳 ${esc(c.name)}</option>`).join('')}</select></div>
+    <div id="cardRow" style="display:${type==='expense'&&S.cards.length?'block':'none'}"><label>Ödeme şekli</label><select id="fK"><option value="">Nakit / Banka hesabı</option>${S.cards.map(c=>`<option value="${c.id}" ${c.id===cur.card?'selected':''}>💳 ${esc(c.name)}</option>`).join('')}</select>
+    <div class="hint">Kartla ödenen harcama kart borcuna yazılır; karta ödeme yaptığınızda gider olarak sayılır.</div></div>
     <label>Tarih</label><input id="fD" type="date" value="${cur.date}">
     <label>Açıklama</label><input id="fN" placeholder="İsteğe bağlı" value="${esc(cur.note)}">
     ${cur.loan?`<div class="hint">Bu kayıt "${esc((loanById(cur.loan)||{}).name||'kredi')}" taksit ödemesine bağlıdır. Silerseniz ödenen taksit sayısı bir azalır.</div>`:''}
@@ -426,7 +440,7 @@ function cardSheet(id){
     if(k) Object.assign(k,n); else S.cards.push({id:uid(), ...n});
     closeSheet(); save(); toast('Kaydedildi');
   };
-  if(k) $('cX').onclick = () => { if(!confirm('Kart silinsin mi? (Geçmiş hareketler kalır)')) return; S.cards=S.cards.filter(x=>x!==k); S.tx.forEach(t=>{ if(t.card===k.id) t.card=''; }); S.tx=S.tx.filter(t=>t.type!=='cardpay'||t.card); closeSheet(); save(); };
+  if(k) $('cX').onclick = () => { if(!confirm('Kart silinsin mi? (Geçmiş hareketler kalır)')) return; S.cards=S.cards.filter(x=>x!==k); S.tx.forEach(t=>{ if(t.card===k.id && t.type!=='cardpay') t.card=''; }); closeSheet(); save(); };
 }
 function payCardSheet(id, txId){
   const c = cardById(id); if(!c) return;
@@ -435,7 +449,7 @@ function payCardSheet(id, txId){
     <div class="small mut">Güncel borç: <b>${TL(c.debt)}</b> · Son ödeme: ${trDate(cardNext(c))}</div>
     <label>Ödenen tutar (₺)</label><input id="kA" inputmode="decimal" value="${t?t.amount:c.debt}">
     <label>Tarih</label><input id="kD" type="date" value="${t?t.date:today()}">
-    <div class="hint">Kart borcu bu tutar kadar düşer. Harcamalar zaten gider olarak sayıldığı için ödeme ayrıca gidere eklenmez.</div>
+    <div class="hint">Kart borcu bu tutar kadar düşer ve ödeme, ödeme tarihindeki ayın giderlerine eklenir.</div>
     <div class="btns"><button class="btn p w" id="kS">${t?'Kaydet':'Ödemeyi kaydet'}</button></div>${t?'<div class="btns"><button class="btn d w" id="kX">Ödemeyi sil</button></div>':''}`);
   $('kS').onclick = () => {
     const amount = num(val('kA')); if(amount<=0) return toast('Tutar girin');
