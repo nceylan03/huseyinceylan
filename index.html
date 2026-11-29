@@ -28,9 +28,13 @@ body{min-height:100vh;width:100%;overflow-x:hidden;padding:calc(env(safe-area-in
 #app{width:100%;max-width:100%;min-width:0}
 h1{font-size:32px;font-weight:800;margin:4px 2px 16px;letter-spacing:-1px}
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.hdr h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gear{flex:none;border:0;width:42px;height:42px;border-radius:14px;background:var(--card);color:var(--mut);box-shadow:var(--sh);display:grid;place-items:center;margin-bottom:12px}
+.hdr h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.gear{flex:none;border:0;width:42px;height:42px;border-radius:14px;background:var(--card);color:var(--mut);box-shadow:var(--sh);display:grid;place-items:center;margin-bottom:12px;position:relative}
 .gear svg{width:21px;height:21px}
+.cloud i{position:absolute;right:7px;bottom:8px;width:9px;height:9px;border-radius:50%;border:2px solid var(--solid);background:var(--inc)}
+.cloud.pending i,.cloud.busy i{background:var(--warn)}.cloud.err i{background:var(--exp)}.cloud.offline i{background:#94a3b8}
+.cloud.busy svg{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
 h2{font-size:15px;font-weight:700;margin:0 0 12px;letter-spacing:-.2px}
 .h2row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .h2row h2{margin:0}
@@ -64,6 +68,7 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px;letter-spacing:-.2px}
 .btn.p{background:linear-gradient(135deg,var(--pri),var(--pri-b));color:#fff;box-shadow:0 8px 18px -8px rgba(79,70,229,.7)}
 .btn.g{background:linear-gradient(135deg,#059669,#0d9488);color:#fff;box-shadow:0 8px 18px -8px rgba(5,150,105,.6)}
 .btn.d{background:var(--exp2);color:var(--exp)}.btn.w{width:100%;padding:15px;font-size:16px}
+.btn:disabled{opacity:.6}
 .btns{display:flex;gap:8px;margin-top:14px}.btns .btn{flex:1}
 .bar{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:12px 0 6px}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pri),var(--pri-b));transition:width .5s ease}
@@ -93,6 +98,12 @@ h2{font-size:15px;font-weight:700;margin:0 0 12px;letter-spacing:-.2px}
 .emojis button.on{border-color:var(--pri);background:var(--pri2)}
 .choice{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--bg2);border-radius:18px;padding:14px;margin-top:10px;text-align:left;color:var(--ink);font-size:15px}
 .choice b{display:block}.choice small{color:var(--mut)}
+.steps{margin:6px 0 4px;padding-left:20px;font-size:13.5px;line-height:1.5}
+.steps li{margin-bottom:6px}
+.code{font:12.5px/1.4 ui-monospace,Menlo,monospace!important;word-break:break-all;resize:none}
+.sync-st{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.sync-st s{width:10px;height:10px;border-radius:50%;flex:none;background:var(--inc)}
+.sync-st.pending s,.sync-st.busy s{background:var(--warn)}.sync-st.err s{background:var(--exp)}.sync-st.offline s{background:#94a3b8}
 svg.chart{width:100%;height:auto;display:block}
 svg .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
 svg .lbl{fill:var(--mut);font-size:11px;font-weight:600}
@@ -127,14 +138,14 @@ nav button.on{color:var(--pri);background:var(--pri2)}
 label{display:block;font-size:12px;color:var(--mut);font-weight:700;margin:12px 0 6px;letter-spacing:.2px}
 input,select,textarea{width:100%;min-width:0;max-width:100%;font-size:16px;padding:13px 14px;border-radius:14px;border:1.5px solid transparent;background:var(--bg2);color:var(--ink);-webkit-appearance:none;appearance:none;outline:none;transition:border-color .15s,background .15s}
 input[type=date]{display:block;min-height:50px}
-input:focus,select:focus{border-color:var(--pri);background:var(--solid)}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);background:var(--solid)}
 .amtIn{font-size:26px!important;font-weight:800;letter-spacing:-.6px;padding:14px!important}
 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a3b8' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
 .seg{display:flex;background:var(--bg2);border-radius:15px;padding:4px;gap:4px;margin-bottom:4px}
 .seg button{flex:1;border:0;padding:11px;border-radius:11px;background:none;font-weight:700;color:var(--mut);font-size:14px;transition:all .2s}
 .seg button.on{background:var(--solid);color:var(--ink);box-shadow:0 2px 8px rgba(16,24,40,.1)}
 #sgI.on{color:var(--inc)}#sgE.on{color:var(--exp)}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-300%);background:rgba(11,18,32,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;padding:11px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:50;transition:transform .3s cubic-bezier(.2,.9,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:90vw;white-space:nowrap}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-300%);background:rgba(11,18,32,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;padding:11px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:50;transition:transform .3s cubic-bezier(.2,.9,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast.on{transform:translate(-50%,0)}
 .banner{background:linear-gradient(135deg,#fff7e6,#fef3c7);color:#92400e;border-radius:18px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;font-weight:600;border:1px solid #fde68a}
 @media (prefers-color-scheme:dark){.banner{background:#2a1f08;color:#fbbf24;border-color:#3d2e0c}}
@@ -169,7 +180,6 @@ const CATS = {
 const ICON = {'Maaş':'💼','Ek gelir':'➕','Prim / İkramiye':'🎁','Kira geliri':'🏠','Yatırım':'📈','Market':'🛒','Fatura':'💡','Kira':'🏠','Ulaşım':'🚗','Yemek':'🍽️','Sağlık':'🩺','Eğitim':'📚','Giyim':'👕','Eğlence':'🎬','Kredi Taksiti':'🏦','Diğer':'•'};
 const PAL = ['#6366f1','#f43f5e','#f59e0b','#10b981','#a855f7','#ec4899','#06b6d4','#84cc16','#f97316','#64748b','#14b8a6','#8b5cf6'];
 const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-/* Birikim türleri. f: gram altına göre yaklaşık katsayı (web kaynağı vermezse tahmini hesap için) */
 const RATE_DEF = [
   {k:'USD', n:'Dolar', u:'$', ic:'💵'},
   {k:'EUR', n:'Euro', u:'€', ic:'💶'},
@@ -187,14 +197,16 @@ const ASSET_DEF = [{k:'TRY', n:'Türk lirası (nakit / mevduat)', u:'₺', ic:'�
 const defOf = k => ASSET_DEF.find(d=>d.k===k) || {k, n:k, u:'', ic:'•'};
 const GOAL_EMOJI = ['🏖️','✈️','🚗','🏠','💍','🎓','📱','💻','👶','🎁','🏥','🛋️','🎮','🐶','💰','🎯','👗'];
 
-const blank = () => ({tx:[], loans:[], cards:[], assets:[], goals:[], rates:{}, ratesAt:null, lastBackup:null});
+const blank = () => ({tx:[], loans:[], cards:[], assets:[], goals:[], rates:{}, ratesAt:null, lastBackup:null, deleted:{}});
 let S, tab = 'ozet', filt = 'all', curMonth, fetching = false;
 function load(){
   try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.tx)) return Object.assign(blank(), d); }catch(e){}
   return blank();
 }
 function store(){ localStorage.setItem(KEY, JSON.stringify(S)); }
-function save(){ store(); render(); }
+const clone = o => JSON.parse(JSON.stringify(o));
+/* Her kayıtta: türetilmiş değerleri hesapla, değişen kayıtları zaman damgala, kaydet, ekranı yenile, buluta gönder */
+function save(){ recompute(); syncStamp(); store(); BASE = clone(S); render(); syncAfterSave(); }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 /* ================== YARDIMCILAR ================== */
 const pad = n => String(n).padStart(2,'0');
@@ -228,7 +240,7 @@ function num(s){
   const v = parseFloat(s); return isNaN(v) ? 0 : v;
 }
 const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2000); }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200); }
 const $ = id => document.getElementById(id);
 /* ================== HESAPLAMALAR ================== */
 const loanById = id => S.loans.find(l => l.id===id);
@@ -241,10 +253,23 @@ function cardNext(c){
   const mk = (yy,mm) => { const last=new Date(yy,mm+1,0).getDate(); return ymd(new Date(yy,mm,Math.min(c.dueDay,last))); };
   let d = mk(y,m); if(d < today()) d = mk(y,m+1); return d;
 }
-function applyEffect(tx, sign){
-  if(tx.type==='expense' && tx.card){ const c=cardById(tx.card); if(c) c.debt = Math.max(0, c.debt + sign*tx.amount); }
-  if(tx.type==='cardpay' && tx.card){ const c=cardById(tx.card); if(c) c.debt = Math.max(0, c.debt - sign*tx.amount); }
-  if(tx.loan){ const l=loanById(tx.loan); if(l) l.paid = Math.min(l.total, Math.max(0, l.paid + sign)); }
+/* Kart borcu ve ödenen taksit sayısı artık hareketlerden hesaplanır (iki telefonun verisi güvenle birleşsin diye).
+   Kart borcu = başlangıç borcu (b0) + karta yazılan harcamalar − kart ödemeleri
+   Ödenen taksit = başlangıçta ödenmiş taksit (p0) + uygulamada "Taksit öde" ile girilen ödemeler */
+function applyEffect(){ /* recompute() tarafından hesaplanıyor */ }
+function cardNet(c){ let n=0; S.tx.forEach(t=>{ if(t.card!==c.id) return; if(t.type==='expense') n+=t.amount; else if(t.type==='cardpay') n-=t.amount; }); return n; }
+function loanLinked(l){ let n=0; S.tx.forEach(t=>{ if(t.loan===l.id) n++; }); return n; }
+function migrate(){
+  if(!S.deleted || typeof S.deleted!=='object') S.deleted = {};
+  ['tx','loans','cards','assets','goals'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
+  if(!S.rates || typeof S.rates!=='object') S.rates = {};
+  S.cards.forEach(c=>{ if(typeof c.b0!=='number') c.b0 = (+c.debt||0) - cardNet(c); });
+  S.loans.forEach(l=>{ if(typeof l.p0!=='number') l.p0 = (+l.paid||0) - loanLinked(l); });
+}
+function recompute(){
+  migrate();
+  S.cards.forEach(c=>{ c.debt = Math.max(0, Math.round((c.b0 + cardNet(c))*100)/100); });
+  S.loans.forEach(l=>{ l.paid = Math.min(l.total, Math.max(0, l.p0 + loanLinked(l))); });
 }
 /* Gider = hesaptan fiilen çıkan para: nakit/banka harcamaları + kredi taksitleri + kredi kartı ödemeleri.
    Kartla yapılan harcama karta borç yazılır; kart ödendiğinde gider olur (çift sayım olmaz). */
@@ -293,7 +318,6 @@ async function getJSON(url){
   try{ const r = await fetch(url, {cache:'no-store', signal:ctl.signal}); if(!r.ok) throw new Error(r.status); return await r.json(); }
   finally{ clearTimeout(tm); }
 }
-// Trunçgil Finans (Türkiye serbest piyasa: döviz + Kapalıçarşı altın). Farklı sürümlerdeki alan adlarını tolere eder.
 const TR_KEYS = {USD:['USD'], EUR:['EUR'], GBP:['GBP'], CHF:['CHF'],
   GRA:['GRA','GRAMALTIN','gram-altin','GA'], A22:['YIA','BILEZIK','22AYARBILEZIK','22-ayar-bilezik'],
   CEYREK:['CEYREKALTIN','ceyrek-altin','CEY'], YARIM:['YARIMALTIN','yarim-altin','YAR'], TAM:['TAMALTIN','tam-altin','TAM'],
@@ -307,10 +331,9 @@ function parseTruncgil(d){
     const ch = num(it.Change ?? it['Değişim'] ?? 0);
     if(v>0) out[k] = {v, ch};
   }
-  if(out.GRA && out.USD && out.GRA.v < out.USD.v) delete out.GRA; // güvenlik kontrolü
+  if(out.GRA && out.USD && out.GRA.v < out.USD.v) delete out.GRA;
   return out;
 }
-// Yedek kaynak: uluslararası kurlar (günlük). Altın/gümüş ons fiyatından grama çevrilir.
 function parseCurrencyApi(d){
   const t = d && (d.try || d.TRY); if(!t) return {}; const out = {}; const OZ = 31.1034768;
   [['USD','usd'],['EUR','eur'],['GBP','gbp'],['CHF','chf']].forEach(([k,c])=>{ if(t[c]>0) out[k]={v:1/t[c]}; });
@@ -375,19 +398,20 @@ function donut(items, cLabel, cVal){
 }
 /* ================== EKRANLAR ================== */
 const GEAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>`;
-const hdr = t => `<div class="hdr"><h1>${t}</h1><button class="gear" aria-label="Yedek ve ayarlar" onclick="go('ayar')">${GEAR}</button></div>`;
+const hdr = t => `<div class="hdr"><h1>${t}</h1>${syncOn()?cloudBadge():''}<button class="gear" aria-label="Yedek ve ayarlar" onclick="go('ayar')">${GEAR}</button></div>`;
 function monthBar(){ return `<div class="month"><button class="ib" onclick="curMonth=shiftMonth(curMonth,-1);render()">‹</button><b>${monthTitle(curMonth)}</b><button class="ib" onclick="curMonth=shiftMonth(curMonth,1);render()">›</button></div>`; }
 function vOzet(){
   if(!S.tx.length && !S.loans.length && !S.cards.length){
-    return hdr('Cüzdanım')+`<div class="card"><h2>Hoş geldiniz 👋</h2><p class="mut">Gelir, gider, kredi ve kredi kartlarınızı ekleyin; güncel durumunuz grafiklerle burada görünsün. Veriler yalnızca bu telefonda saklanır.</p>
+    return hdr('Cüzdanım')+`<div class="card"><h2>Hoş geldiniz 👋</h2><p class="mut">Gelir, gider, kredi ve kredi kartlarınızı ekleyin; güncel durumunuz grafiklerle burada görünsün.</p>
     <div class="btns"><button class="btn p" onclick="txSheet('income')">Gelir ekle</button><button class="btn" onclick="txSheet('expense')">Gider ekle</button></div>
     <div class="btns"><button class="btn" onclick="loanSheet()">Kredi ekle</button><button class="btn" onclick="cardSheet()">Kart ekle</button></div>
-    <button class="btn w" style="margin-top:10px;background:none" onclick="demo()">Örnek verilerle dene</button></div>`;
+    ${syncOn()?'':`<div class="btns"><button class="btn" onclick="go('ayar');setTimeout(joinSheet,50)">👨‍👩‍👧 Davet koduyla katıl</button></div>
+    <button class="btn w" style="margin-top:10px;background:none" onclick="demo()">Örnek verilerle dene</button>`}</div>`;
   }
   const M = monthSum(curMonth), net=M.inc-M.exp, T=totals();
   let h = hdr('Cüzdanım');
   const lb = S.lastBackup ? days(S.lastBackup.slice(0,10), today()) : null;
-  if(lb===null || lb>=14) h += `<div class="banner" onclick="go('ayar')">💾 ${lb===null?'Henüz yedek almadınız.':lb+' gündür yedek almadınız.'} Verilerinizi korumak için dokunun.</div>`;
+  if(!syncOn() && (lb===null || lb>=14)) h += `<div class="banner" onclick="go('ayar')">💾 ${lb===null?'Henüz yedek almadınız.':lb+' gündür yedek almadınız.'} Verilerinizi korumak için dokunun.</div>`;
   h += monthBar();
   h += `<div class="card hero"><div class="mut small">Bu ayki net durum</div><div class="big">${net>=0?'+':''}${TL(net)}</div>
     <div class="grid2" style="margin-top:12px"><div><div class="mut small">Gelir</div><div class="mid">${TL(M.inc)}</div></div><div><div class="mut small">Gider</div><div class="mid">${TL(M.exp)}</div></div></div>
@@ -466,19 +490,16 @@ function vKart(){
 function vBirikim(){
   const T = savingsTotals();
   let h = hdr('Birikim');
-  // Özet
   h += `<div class="card hero sv"><div class="mut small">Toplam birikim</div><div class="big">${TL(T.all)}</div>
     <div class="grid2" style="margin-top:12px"><div><div class="mut small">Varlıklar</div><div class="mid">${TL(T.assets)}</div></div><div><div class="mut small">Kumbaralar</div><div class="mid">${TL(T.goals)}</div></div></div>
     ${T.cost?`<div class="sub">Alış fiyatı girilen varlıklarda kâr / zarar: <b>${T.pl>=0?'+':''}${TL(T.pl)}</b> (%${(T.pl/T.cost*100).toLocaleString('tr-TR',{maximumFractionDigits:1})})</div>`:''}
     ${T.missing?`<div class="sub">⚠️ ${T.missing} varlığın kuru yok; aşağıdan kuru güncelleyin veya elle girin.</div>`:''}</div>`;
-  // Kurlar
   const used = new Set(S.assets.map(a=>a.type)); const show = RATE_DEF.filter(d => used.has(d.k) || ['USD','EUR','GRA','CEYREK'].includes(d.k));
   h += `<div class="card"><div class="h2row"><h2>Güncel kurlar</h2><button class="lnk" onclick="fetchRates(true)">${fetching?'<span class="spin">↻</span> Alınıyor':'↻ Güncelle'}</button></div>
     <div class="rates">${show.map(d=>{ const r=S.rates[d.k];
       const ch = r && r.ch!=null && !r.manual ? `<span class="c" style="color:${r.ch>=0?'var(--inc)':'var(--exp)'}">${r.ch>=0?'▲':'▼'} %${Math.abs(r.ch).toLocaleString('tr-TR',{maximumFractionDigits:2})}</span>` : '';
       return `<div class="rate" onclick="rateSheet('${d.k}')"><div class="n">${d.ic} ${d.n}</div><div class="v">${r?TL(r.v):'—'}${r&&r.manual?'<span class="tag">ELLE</span>':''}</div>${ch}</div>`; }).join('')}</div>
     <div class="hint">Son güncelleme: <b>${ago(S.ratesAt)}</b>. Varlıklar alış (bozdurma) fiyatıyla değerlenir. Kura dokunarak elle değiştirebilirsiniz; elle girilen kurlar otomatik güncellemede korunur. <a href="#" onclick="allRatesSheet();return false" style="color:var(--pri);font-weight:700">Tüm kurlar</a></div></div>`;
-  // Varlıklar
   h += `<div class="card"><div class="h2row"><h2>Varlıklarım</h2><button class="lnk" onclick="assetSheet()">+ Varlık ekle</button></div>`;
   if(!S.assets.length) h += `<div class="empty">Henüz varlık eklemediniz.<br><span class="small">Altın, döviz, gümüş veya TL birikiminizi ekleyin.</span></div>`;
   else {
@@ -490,12 +511,10 @@ function vBirikim(){
         <div class="amt">${r?TL(v):'Kur yok'}${pl!==null?`<small style="color:${pl>=0?'var(--inc)':'var(--exp)'}">${pl>=0?'+':''}${TL(pl)}</small>`:''}</div></div>`; }).join('') + `</div>`;
   }
   h += `</div>`;
-  // Dağılım
   const grp = {}; S.assets.forEach(a=>{ const n=defOf(a.type).n; grp[n]=(grp[n]||0)+assetValue(a); });
   S.goals.forEach(g=>{ const v=goalSaved(g); if(v>0) grp['Kumbara: '+g.name]=(grp['Kumbara: '+g.name]||0)+v; });
   const gi = Object.entries(grp).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>({label:k,value:v,color:PAL[(i+2)%PAL.length]}));
   if(gi.length) h += `<div class="card"><h2>Birikim dağılımı</h2>${donut(gi,'Toplam',T.all)}</div>`;
-  // Kumbaralar
   h += `<div class="card"><div class="h2row"><h2>🪎 Kumbaralar</h2><button class="lnk" onclick="goalSheet()">+ Kumbara</button></div>`;
   if(!S.goals.length) h += `<div class="empty">Tatil, araba, ev gibi hedefleriniz için kumbara oluşturun.<br><br><button class="btn g" onclick="goalSheet()">Kumbara oluştur</button></div>`;
   else h += S.goals.map(g=>{ const s=goalSaved(g), pct=g.target?Math.min(100,Math.round(s/g.target*100)):0, left=Math.max(0,g.target-s);
@@ -513,12 +532,13 @@ function vBirikim(){
   return h;
 }
 function vAyar(){
-  return `<div class="hdr"><h1>Yedek ve ayarlar</h1><button class="gear" onclick="go('birikim')" aria-label="Geri" style="font-size:22px">‹</button></div>
-  <div class="card"><h2>💾 Yedek al</h2><p class="mut small">Veriler yalnızca bu telefonda saklanır. iPhone, uzun süre açılmayan web uygulamalarının verisini silebilir. Düzenli olarak yedek alıp Dosyalar'a veya OneDrive'a kaydedin. Yedek; birikim, kumbara ve kurları da içerir.</p>
+  return `<div class="hdr"><h1>Ayarlar</h1><button class="gear" onclick="go('ozet')" aria-label="Geri" style="font-size:22px">‹</button></div>
+  ${syncCard()}
+  <div class="card"><h2>💾 Yedek</h2><p class="mut small">${syncOn()?'Verileriniz aile hesabında saklanıyor. Yine de ara sıra yedek almanız iyi olur.':'Veriler yalnızca bu telefonda saklanır. iPhone, uzun süre açılmayan web uygulamalarının verisini silebilir. Düzenli olarak yedek alıp Dosyalar\'a veya OneDrive\'a kaydedin.'} Yedek; birikim, kumbara ve kurları da içerir.</p>
   <div class="small">Son yedek: <b>${S.lastBackup?trDate(S.lastBackup.slice(0,10)):'Hiç alınmadı'}</b></div>
   <div class="btns"><button class="btn p" onclick="exportData()">Yedek al</button><button class="btn" onclick="$('fileIn').click()">Yedekten geri yükle</button></div></div>
   <div class="card"><h2>Özet</h2><div class="small mut">${S.tx.length} hareket · ${S.loans.length} kredi · ${S.cards.length} kart · ${S.assets.length} varlık · ${S.goals.length} kumbara</div></div>
-  <div class="card"><h2>Veriler</h2><div class="btns"><button class="btn" onclick="demo()">Örnek veri yükle</button><button class="btn d" onclick="wipe()">Tümünü sil</button></div></div>`;
+  <div class="card"><h2>Veriler</h2><div class="btns">${syncOn()?'':'<button class="btn" onclick="demo()">Örnek veri yükle</button>'}<button class="btn d" onclick="wipe()">Tümünü sil</button></div></div>`;
 }
 function render(){
   $('app').innerHTML = ({ozet:vOzet, hareket:vHareket, kredi:vKredi, kart:vKart, birikim:vBirikim, ayar:vAyar})[tab]();
@@ -531,8 +551,10 @@ function go(t){ tab=t; render(); window.scrollTo(0,0); if(t==='birikim') autoRat
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 $('fab').onclick = () => tab==='kredi' ? loanSheet() : tab==='kart' ? cardSheet() : tab==='birikim' ? saveChooser() : txSheet('expense');
 /* ================== ALT PENCERELER ================== */
+const sheetOpen = () => $('sheet').classList.contains('on');
 function openSheet(html){ $('sheet').innerHTML = '<div class="grab"></div>'+html; $('ov').classList.add('on'); $('sheet').classList.add('on'); $('sheet').scrollTop=0; }
-function closeSheet(){ if(document.activeElement) document.activeElement.blur(); $('ov').classList.remove('on'); $('sheet').classList.remove('on'); window.scrollTo(0, window.scrollY); }
+function closeSheet(){ if(document.activeElement) document.activeElement.blur(); $('ov').classList.remove('on'); $('sheet').classList.remove('on'); window.scrollTo(0, window.scrollY);
+  if(deferredPull){ deferredPull=false; setTimeout(syncNow, 50); } }
 $('ov').onclick = closeSheet;
 const val = id => $(id).value;
 function txSheet(type, id, cardId){
@@ -557,11 +579,11 @@ function txSheet(type, id, cardId){
     const amount = num(val('fA')); if(amount<=0) return toast('Tutar girin');
     const n = {id:t?t.id:uid(), ts:t?t.ts:Date.now(), type, amount, cat:val('fC'), date:val('fD')||today(), note:val('fN').trim(), card: type==='expense' && $('fK') ? val('fK') : ''};
     if(t && t.loan) n.loan = t.loan;
-    if(t){ applyEffect(t,-1); S.tx[S.tx.indexOf(t)] = n; } else S.tx.push(n);
-    applyEffect(n, +1);
+    const i = t ? S.tx.findIndex(x=>x.id===t.id) : -1;
+    if(i>=0) S.tx[i] = n; else S.tx.push(n);
     closeSheet(); save(); toast('Kaydedildi');
   };
-  if(t) $('fX').onclick = () => { if(!confirm('Bu kayıt silinsin mi?')) return; applyEffect(t,-1); S.tx = S.tx.filter(x=>x!==t); closeSheet(); save(); toast('Silindi'); };
+  if(t) $('fX').onclick = () => { if(!confirm('Bu kayıt silinsin mi?')) return; S.tx = S.tx.filter(x=>x.id!==t.id); closeSheet(); save(); toast('Silindi'); };
 }
 function loanSheet(id){
   const l = id ? loanById(id) : null;
@@ -577,10 +599,12 @@ function loanSheet(id){
     const n = {name:val('lN').trim()||'Kredi', bank:val('lB').trim(), monthly:num(val('lM')), total:Math.round(num(val('lT'))), paid:Math.round(num(val('lP'))), first:val('lF')||today()};
     if(n.monthly<=0 || n.total<=0) return toast('Taksit tutarı ve sayısını girin');
     n.paid = Math.min(Math.max(0,n.paid), n.total);
-    if(l) Object.assign(l,n); else S.loans.push({id:uid(), ...n});
+    let tgt = l ? loanById(l.id) : null;
+    if(tgt) Object.assign(tgt,n); else { tgt = {id:uid(), ...n}; S.loans.push(tgt); }
+    tgt.p0 = n.paid - loanLinked(tgt);
     closeSheet(); save(); toast('Kaydedildi');
   };
-  if(l) $('lX').onclick = () => { if(!confirm('Kredi silinsin mi? (Geçmiş ödeme kayıtları hareketlerde kalır)')) return; S.loans=S.loans.filter(x=>x!==l); S.tx.forEach(t=>{ if(t.loan===l.id) delete t.loan; }); closeSheet(); save(); };
+  if(l) $('lX').onclick = () => { if(!confirm('Kredi silinsin mi? (Geçmiş ödeme kayıtları hareketlerde kalır)')) return; S.loans=S.loans.filter(x=>x.id!==l.id); S.tx.forEach(t=>{ if(t.loan===l.id) delete t.loan; }); closeSheet(); save(); };
 }
 function payLoan(id){
   const l = loanById(id); if(!l || loanLeft(l)===0) return;
@@ -592,8 +616,9 @@ function payLoan(id){
     <div class="btns"><button class="btn p w" id="pS">Ödendi olarak işaretle</button></div>`);
   $('pS').onclick = () => {
     const amount = num(val('pA')); if(amount<=0) return toast('Tutar girin');
-    const t = {id:uid(), ts:Date.now(), type:'expense', amount, cat:'Kredi Taksiti', date:val('pD')||today(), note:l.name+' '+(l.paid+1)+'/'+l.total, card:'', loan:l.id};
-    S.tx.push(t); applyEffect(t,+1); closeSheet(); save(); toast('Taksit ödendi ✓');
+    const L = loanById(id) || l;
+    S.tx.push({id:uid(), ts:Date.now(), type:'expense', amount, cat:'Kredi Taksiti', date:val('pD')||today(), note:L.name+' '+(L.paid+1)+'/'+L.total, card:'', loan:L.id});
+    closeSheet(); save(); toast('Taksit ödendi ✓');
   };
 }
 function cardSheet(id){
@@ -607,10 +632,12 @@ function cardSheet(id){
   $('cS').onclick = () => {
     const day = v => Math.min(31, Math.max(1, Math.round(num(v))||1));
     const n = {name:val('cN').trim()||'Kart', limit:num(val('cL')), debt:num(val('cD')), cutDay:day(val('cC')), dueDay:day(val('cP'))};
-    if(k) Object.assign(k,n); else S.cards.push({id:uid(), ...n});
+    let tgt = k ? cardById(k.id) : null;
+    if(tgt) Object.assign(tgt,n); else { tgt = {id:uid(), ...n}; S.cards.push(tgt); }
+    tgt.b0 = n.debt - cardNet(tgt);
     closeSheet(); save(); toast('Kaydedildi');
   };
-  if(k) $('cX').onclick = () => { if(!confirm('Kart silinsin mi? (Geçmiş hareketler kalır)')) return; S.cards=S.cards.filter(x=>x!==k); S.tx.forEach(t=>{ if(t.card===k.id && t.type!=='cardpay') t.card=''; }); closeSheet(); save(); };
+  if(k) $('cX').onclick = () => { if(!confirm('Kart silinsin mi? (Geçmiş hareketler kalır)')) return; S.cards=S.cards.filter(x=>x.id!==k.id); S.tx.forEach(t=>{ if(t.card===k.id && t.type!=='cardpay') t.card=''; }); closeSheet(); save(); };
 }
 function payCardSheet(id, txId){
   const c = cardById(id); if(!c) return;
@@ -623,11 +650,12 @@ function payCardSheet(id, txId){
     <div class="btns"><button class="btn p w" id="kS">${t?'Kaydet':'Ödemeyi kaydet'}</button></div>${t?'<div class="btns"><button class="btn d w" id="kX">Ödemeyi sil</button></div>':''}`);
   $('kS').onclick = () => {
     const amount = num(val('kA')); if(amount<=0) return toast('Tutar girin');
-    if(t){ applyEffect(t,-1); t.amount=amount; t.date=val('kD')||today(); applyEffect(t,+1); }
-    else { const n={id:uid(), ts:Date.now(), type:'cardpay', amount, cat:'Kart ödemesi', date:val('kD')||today(), note:'', card:c.id}; S.tx.push(n); applyEffect(n,+1); }
+    const T = t ? S.tx.find(x=>x.id===t.id) : null;
+    if(T){ T.amount=amount; T.date=val('kD')||today(); }
+    else S.tx.push({id:uid(), ts:Date.now(), type:'cardpay', amount, cat:'Kart ödemesi', date:val('kD')||today(), note:'', card:c.id});
     closeSheet(); save(); toast('Ödeme kaydedildi ✓');
   };
-  if(t) $('kX').onclick = () => { if(!confirm('Ödeme kaydı silinsin mi?')) return; applyEffect(t,-1); S.tx=S.tx.filter(x=>x!==t); closeSheet(); save(); };
+  if(t) $('kX').onclick = () => { if(!confirm('Ödeme kaydı silinsin mi?')) return; S.tx=S.tx.filter(x=>x.id!==t.id); closeSheet(); save(); };
 }
 /* ================== BİRİKİM PENCERELERİ ================== */
 function saveChooser(){
@@ -653,10 +681,11 @@ function assetSheet(id){
   $('aS').onclick = () => {
     const amount = num(val('aA')); if(amount<=0) return toast('Miktar girin');
     const n = {type:val('aT'), amount, unitCost: val('aT')==='TRY'?0:num(val('aC')), note:val('aN').trim(), date:val('aD')||today()};
-    if(a) Object.assign(a,n); else S.assets.push({id:uid(), ...n});
+    const tgt = a ? S.assets.find(x=>x.id===a.id) : null;
+    if(tgt) Object.assign(tgt,n); else S.assets.push({id:uid(), ...n});
     closeSheet(); save(); toast('Kaydedildi'); if(!rateOf(n.type)) fetchRates(false);
   };
-  if(a) $('aX').onclick = () => { if(!confirm('Varlık silinsin mi?')) return; S.assets=S.assets.filter(x=>x!==a); closeSheet(); save(); };
+  if(a) $('aX').onclick = () => { if(!confirm('Varlık silinsin mi?')) return; S.assets=S.assets.filter(x=>x.id!==a.id); closeSheet(); save(); };
 }
 function rateSheet(k){
   const d = defOf(k), r = S.rates[k];
@@ -668,7 +697,7 @@ function rateSheet(k){
     ${r&&r.manual?'<div class="btns"><button class="btn w" id="rA">Otomatiğe dön</button></div>':''}`);
   $('rS').onclick = () => { const v=num(val('rV')); if(v<=0) return toast('Kur girin');
     S.rates[k] = {v, ch:null, src:'Elle', t:new Date().toISOString(), manual:true}; closeSheet(); save(); toast('Kur kaydedildi'); };
-  if($('rA')) $('rA').onclick = () => { S.rates[k].manual=false; S.ratesAt=null; closeSheet(); store(); fetchRates(true); };
+  if($('rA')) $('rA').onclick = () => { S.rates[k].manual=false; S.rates[k].t=new Date().toISOString(); S.ratesAt=null; closeSheet(); save(); fetchRates(true); };
 }
 function allRatesSheet(){
   openSheet(`<h2>Tüm kurlar</h2><div class="list">${RATE_DEF.map(d=>{ const r=S.rates[d.k];
@@ -691,26 +720,29 @@ function goalSheet(id){
   $('gS').onclick = () => {
     const target = num(val('gT')); if(target<=0) return toast('Hedef tutar girin');
     const n = {name:val('gN').trim()||'Kumbara', emoji:em, target, deadline:val('gD')};
-    if(g) Object.assign(g,n);
+    const tgt = g ? S.goals.find(x=>x.id===g.id) : null;
+    if(tgt) Object.assign(tgt,n);
     else { const s0=num(val('gS0')); S.goals.push({id:uid(), ...n, moves: s0>0?[{id:uid(), amount:s0, date:today(), note:'Başlangıç'}]:[]}); }
     closeSheet(); save(); toast('Kaydedildi');
   };
-  if(g) $('gX').onclick = () => { if(!confirm('Kumbara ve tüm hareketleri silinsin mi?')) return; S.goals=S.goals.filter(x=>x!==g); closeSheet(); save(); };
+  if(g) $('gX').onclick = () => { if(!confirm('Kumbara ve tüm hareketleri silinsin mi?')) return; S.goals=S.goals.filter(x=>x.id!==g.id); closeSheet(); save(); };
 }
 function goalMove(id, sign){
-  const g = S.goals.find(x=>x.id===id); if(!g) return; const s=goalSaved(g);
-  openSheet(`<h2>${g.emoji} ${esc(g.name)} – ${sign>0?'Para ekle':'Para çek'}</h2>
-    <div class="small mut">Kumbarada: <b>${TL(s)}</b> · Hedef: ${TL(g.target)}</div>
+  const g0 = S.goals.find(x=>x.id===id); if(!g0) return; const s=goalSaved(g0);
+  openSheet(`<h2>${g0.emoji} ${esc(g0.name)} – ${sign>0?'Para ekle':'Para çek'}</h2>
+    <div class="small mut">Kumbarada: <b>${TL(s)}</b> · Hedef: ${TL(g0.target)}</div>
     <label>Tutar (₺)</label><input id="mA" class="amtIn" inputmode="decimal" placeholder="0">
     <label>Tarih</label><input id="mD" type="date" value="${today()}">
     <label>Açıklama</label><input id="mN" placeholder="İsteğe bağlı">
     <div class="btns"><button class="btn ${sign>0?'g':'d'} w" id="mS">${sign>0?'Kumbaraya ekle':'Kumbaradan çek'}</button></div>`);
   setTimeout(()=>$('mA').focus(), 250);
   $('mS').onclick = () => { const a=num(val('mA')); if(a<=0) return toast('Tutar girin');
-    if(sign<0 && a>s+0.001) return toast('Kumbaradaki tutardan fazla çekemezsiniz');
+    const g = S.goals.find(x=>x.id===id); if(!g) return closeSheet();
+    const cur = goalSaved(g);
+    if(sign<0 && a>cur+0.001) return toast('Kumbaradaki tutardan fazla çekemezsiniz');
     g.moves = g.moves||[]; g.moves.push({id:uid(), amount:sign*a, date:val('mD')||today(), note:val('mN').trim()});
     closeSheet(); save(); toast(sign>0?'Kumbaraya eklendi 🪎':'Kumbaradan çekildi');
-    if(sign>0 && goalSaved(g)>=g.target && s<g.target) setTimeout(()=>toast('Tebrikler! Hedefe ulaştınız 🎉'),2100); };
+    if(sign>0 && goalSaved(g)>=g.target && cur<g.target) setTimeout(()=>toast('Tebrikler! Hedefe ulaştınız 🎉'),2300); };
 }
 function goalHistory(id){
   const g = S.goals.find(x=>x.id===id); if(!g) return;
@@ -720,7 +752,7 @@ function goalHistory(id){
       <div class="amt ${m.amount>0?'inc':'exp'}">${m.amount>0?'+':'−'}${TL(Math.abs(m.amount))}</div>
       <button class="ib" style="width:34px;height:34px;font-size:16px" onclick="delMove('${g.id}','${m.id}')">🗑</button></div>`).join('')}</div>`:'<div class="empty">Henüz hareket yok</div>'}`);
 }
-function delMove(gid, mid){ const g=S.goals.find(x=>x.id===gid); if(!g||!confirm('Bu hareket silinsin mi?')) return; g.moves=g.moves.filter(m=>m.id!==mid); store(); render(); goalHistory(gid); }
+function delMove(gid, mid){ const g=S.goals.find(x=>x.id===gid); if(!g||!confirm('Bu hareket silinsin mi?')) return; g.moves=g.moves.filter(m=>m.id!==mid); save(); goalHistory(gid); }
 /* ================== YEDEK ================== */
 async function exportData(){
   S.lastBackup = new Date().toISOString(); store();
@@ -733,29 +765,47 @@ async function exportData(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   render(); toast('Yedek indirildi');
 }
+function parseBackup(text){
+  const d = JSON.parse(text);
+  if(!d || !Array.isArray(d.tx) || !Array.isArray(d.loans) || !Array.isArray(d.cards)) throw new Error('format');
+  return d;
+}
+function pickJSON(cb){
+  const inp = document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange = () => { const f=inp.files[0]; if(!f) return; const r=new FileReader();
+    r.onload = () => { try{ cb(parseBackup(r.result), f.name); }catch(e){ alert('Bu dosya geçerli bir Cüzdanım yedeği değil.'); } };
+    r.readAsText(f); };
+  inp.click();
+}
 $('fileIn').onchange = e => {
   const f = e.target.files[0]; if(!f) return;
   const r = new FileReader();
   r.onload = () => {
-    try{ const d = JSON.parse(r.result); if(!Array.isArray(d.tx)||!Array.isArray(d.loans)||!Array.isArray(d.cards)) throw 0;
-      if(!confirm('Mevcut veriler yedekteki verilerle değiştirilsin mi?')) return;
-      S = Object.assign(blank(), d); save(); toast('Yedek geri yüklendi ✓');
+    try{ const d = parseBackup(r.result);
+      if(!confirm(syncOn() ? 'Aile hesabındaki veriler bu yedekle değiştirilecek (eşinizin telefonunda da). Devam edilsin mi?' : 'Mevcut veriler yedekteki verilerle değiştirilsin mi?')) return;
+      const keepDel = S.deleted;
+      S = Object.assign(blank(), d); S.deleted = Object.assign({}, d.deleted||{}, keepDel||{});
+      save(); toast('Yedek geri yüklendi ✓');
     }catch(err){ alert('Bu dosya geçerli bir Cüzdanım yedeği değil.'); }
   };
   r.readAsText(f); e.target.value = '';
 };
-function wipe(){ if(confirm('Tüm veriler silinecek. Emin misiniz?') && confirm('Bu işlem geri alınamaz. Devam edilsin mi?')){ S=blank(); save(); toast('Tüm veriler silindi'); } }
+function wipe(){
+  const m = syncOn() ? 'Aile hesabındaki TÜM veriler silinecek (eşinizin telefonunda da). Emin misiniz?' : 'Tüm veriler silinecek. Emin misiniz?';
+  if(confirm(m) && confirm('Bu işlem geri alınamaz. Devam edilsin mi?')){ const d=S.deleted; S=blank(); S.deleted=d||{}; save(); toast('Tüm veriler silindi'); }
+}
 /* ================== ÖRNEK VERİ ================== */
 function demo(){
+  if(syncOn()) return toast('Ortak kullanımda örnek veri yüklenemez');
   if((S.tx.length||S.loans.length||S.cards.length||S.assets.length||S.goals.length) && !confirm('Örnek veriler mevcut verilerin üzerine yazılsın mı?')) return;
   const keepRates = S.rates, keepAt = S.ratesAt;
   S = blank(); S.rates = keepRates; S.ratesAt = keepAt; const now = today();
-  const c1 = {id:uid(), name:'Bonus', limit:60000, debt:0, cutDay:5, dueDay:15};
-  const c2 = {id:uid(), name:'Axess', limit:40000, debt:0, cutDay:20, dueDay:30};
+  const c1 = {id:uid(), name:'Bonus', limit:60000, debt:0, b0:0, cutDay:5, dueDay:15};
+  const c2 = {id:uid(), name:'Axess', limit:40000, debt:0, b0:0, cutDay:20, dueDay:30};
   S.cards.push(c1,c2);
-  S.loans.push({id:uid(), name:'Konut kredisi', bank:'Ziraat', monthly:18500, total:120, paid:0, first:addMonths(now,-30).slice(0,8)+'10'});
-  S.loans.push({id:uid(), name:'İhtiyaç kredisi', bank:'İş Bankası', monthly:4200, total:24, paid:0, first:addMonths(now,-8).slice(0,8)+'25'});
-  const add = (type,amount,cat,date,note,card) => { const t={id:uid(),ts:Date.now()+Math.random(),type,amount,cat,date,note:note||'',card:card||''}; S.tx.push(t); applyEffect(t,1); };
+  S.loans.push({id:uid(), name:'Konut kredisi', bank:'Ziraat', monthly:18500, total:120, paid:0, p0:0, first:addMonths(now,-30).slice(0,8)+'10'});
+  S.loans.push({id:uid(), name:'İhtiyaç kredisi', bank:'İş Bankası', monthly:4200, total:24, paid:0, p0:0, first:addMonths(now,-8).slice(0,8)+'25'});
+  const add = (type,amount,cat,date,note,card) => { S.tx.push({id:uid(),ts:Date.now()+Math.random(),type,amount,cat,date,note:note||'',card:card||''}); };
   for(let i=5;i>=0;i--){
     const m = shiftMonth(now.slice(0,7),-i);
     add('income', 85000+(i%2)*4000, 'Maaş', m+'-01');
@@ -769,8 +819,9 @@ function demo(){
     if(i>0){ add('cardpay', 9000, 'Kart ödemesi', m+'-15','', c1.id); add('cardpay', 6000, 'Kart ödemesi', m+'-28','', c2.id); }
   }
   S.loans.forEach(l => { let k=0;
-    while(addMonths(l.first,k) <= now){ const t={id:uid(),ts:Date.now(),type:'expense',amount:l.monthly,cat:'Kredi Taksiti',date:addMonths(l.first,k),note:l.name+' '+(k+1)+'/'+l.total,card:'',loan:l.id};
-      if(t.date.slice(0,7) >= shiftMonth(now.slice(0,7),-5)) { S.tx.push(t); applyEffect(t,1); } else l.paid++; k++; } });
+    while(addMonths(l.first,k) <= now){ const d=addMonths(l.first,k);
+      if(d.slice(0,7) >= shiftMonth(now.slice(0,7),-5)) S.tx.push({id:uid(),ts:Date.now(),type:'expense',amount:l.monthly,cat:'Kredi Taksiti',date:d,note:l.name+' '+(k+1)+'/'+l.total,card:'',loan:l.id});
+      else l.p0++; k++; } });
   S.assets.push({id:uid(), type:'GRA', amount:25, unitCost:0, note:'Birikim altını', date:now});
   S.assets.push({id:uid(), type:'CEYREK', amount:6, unitCost:0, note:'Düğün altınları', date:now});
   S.assets.push({id:uid(), type:'EUR', amount:1500, unitCost:0, note:'', date:now});
@@ -779,6 +830,281 @@ function demo(){
   S.goals.push({id:uid(), name:'Yeni telefon', emoji:'📱', target:60000, deadline:'', moves:[{id:uid(),amount:15000,date:now,note:''}]});
   S.lastBackup = null; curMonth = now.slice(0,7); tab='ozet'; save(); toast('Örnek veriler yüklendi'); autoRates();
 }
+/* ================== ORTAK KULLANIM (aile hesabı, Supabase) ==================
+   Giriş/şifre yok: telefon bir kez "davet kodu" ile bağlanır, bağlantı telefonda saklanır.
+   Veriler tek bir JSON belge olarak tutulur; iki telefonun değişiklikleri kayıt kayıt birleştirilir. */
+const SYNC_KEY = 'cuzdanim_sync';
+let SY = null, BASE = null, syncState = 'off', syncErr = '', syncBusy = null, syncAgain = false, pushTimer = null, deferredPull = false, localRev = 0;
+try{ SY = JSON.parse(localStorage.getItem(SYNC_KEY)); }catch(e){ SY = null; }
+const syncOn = () => !!(SY && SY.url && SY.key && SY.code);
+function sySave(){ if(SY) localStorage.setItem(SYNC_KEY, JSON.stringify(SY)); else localStorage.removeItem(SYNC_KEY); }
+
+const SETUP_SQL = `-- Cüzdanım aile hesabı kurulumu (bir kez çalıştırın)
+create table if not exists public.cuzdanim_wallets (
+  code text primary key check (length(code) >= 24),
+  data jsonb not null,
+  version bigint not null default 1,
+  updated_at timestamptz not null default now()
+);
+alter table public.cuzdanim_wallets enable row level security;
+revoke all on public.cuzdanim_wallets from anon, authenticated;
+
+create or replace function public.cuzdanim_version(p_code text) returns bigint
+language sql security definer set search_path = public as $$
+  select coalesce((select w.version from public.cuzdanim_wallets w where w.code = p_code), -1);
+$$;
+
+create or replace function public.cuzdanim_get(p_code text) returns table(data jsonb, version bigint)
+language sql security definer set search_path = public as $$
+  select w.data, w.version from public.cuzdanim_wallets w where w.code = p_code;
+$$;
+
+create or replace function public.cuzdanim_put(p_code text, p_data jsonb, p_version bigint) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare v bigint;
+begin
+  if p_code is null or length(p_code) < 24 then raise exception 'gecersiz kod'; end if;
+  if p_version = 0 then
+    insert into public.cuzdanim_wallets(code, data, version) values (p_code, p_data, 1)
+    on conflict (code) do nothing;
+    if found then return 1; else return -1; end if;
+  end if;
+  update public.cuzdanim_wallets set data = p_data, version = cuzdanim_wallets.version + 1, updated_at = now()
+   where code = p_code and cuzdanim_wallets.version = p_version
+   returning cuzdanim_wallets.version into v;
+  return coalesce(v, -1);
+end $$;
+
+revoke all on function public.cuzdanim_version(text) from public;
+revoke all on function public.cuzdanim_get(text) from public;
+revoke all on function public.cuzdanim_put(text, jsonb, bigint) from public;
+grant execute on function public.cuzdanim_version(text) to anon;
+grant execute on function public.cuzdanim_get(text) to anon;
+grant execute on function public.cuzdanim_put(text, jsonb, bigint) to anon;`;
+
+/* ---------- sunucu çağrıları ---------- */
+const normUrl = u => String(u||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,'');
+async function rpc(fn, body, cfg){
+  cfg = cfg || SY;
+  const h = {'Content-Type':'application/json', 'apikey':cfg.key};
+  if(cfg.key.startsWith('eyJ')) h.Authorization = 'Bearer '+cfg.key;
+  const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), 15000);
+  try{
+    const r = await fetch(normUrl(cfg.url)+'/rest/v1/rpc/'+fn, {method:'POST', headers:h, body:JSON.stringify(body), signal:ctl.signal, cache:'no-store'});
+    const txt = await r.text(); let j = null; try{ j = txt ? JSON.parse(txt) : null; }catch(e){}
+    if(!r.ok) throw new Error((j && (j.message || j.hint || j.error)) || ('Sunucu hatası ('+r.status+')'));
+    return j;
+  } catch(e){ if(e.name==='AbortError') throw new Error('Zaman aşımı'); if(e instanceof TypeError) throw new Error('Sunucuya ulaşılamadı'); throw e; }
+  finally{ clearTimeout(tm); }
+}
+const payload = () => { const d = clone(S); delete d.lastBackup; return d; };
+async function remoteVersion(cfg){ const v = await rpc('cuzdanim_version', {p_code:(cfg||SY).code}, cfg); return v==null ? -1 : +v; }
+async function remoteGet(cfg){ const r = await rpc('cuzdanim_get', {p_code:(cfg||SY).code}, cfg); const row = Array.isArray(r) ? r[0] : r; return row && row.data ? row : null; }
+async function remotePut(ver, cfg){ return +(await rpc('cuzdanim_put', {p_code:(cfg||SY).code, p_data:payload(), p_version:ver}, cfg)); }
+
+/* ---------- değişiklik damgalama ve birleştirme ---------- */
+const COLS = ['tx','loans','cards','assets','goals'];
+function stripIt(o){ const c = {...o}; delete c.u; delete c.debt; delete c.paid; delete c.moves; return JSON.stringify(c); }
+function flatMap(st){ const m = new Map(); COLS.forEach(k => (st[k]||[]).forEach(it => { m.set(it.id, it); if(k==='goals') (it.moves||[]).forEach(mv => m.set(mv.id, mv)); })); return m; }
+function syncStamp(){
+  if(!BASE) return;
+  const b = flatMap(BASE), c = flatMap(S), now = Date.now();
+  if(!S.deleted || typeof S.deleted!=='object') S.deleted = {};
+  c.forEach((it,id) => { const o = b.get(id); if(!o || stripIt(o)!==stripIt(it)) it.u = now; });
+  b.forEach((it,id) => { if(!c.has(id)) S.deleted[id] = now; });
+  const old = now - 400*864e5; for(const k in S.deleted) if(S.deleted[k] < old) delete S.deleted[k];
+}
+function pickNewer(arrR, arrL, del){
+  const m = new Map();
+  (arrR||[]).forEach(it => m.set(it.id, it));
+  (arrL||[]).forEach(it => { const p = m.get(it.id); if(!p || (it.u||0) >= (p.u||0)) m.set(it.id, it); });
+  return [...m.values()].filter(it => !(it.id in del)).map(clone);
+}
+function mergeStates(L, R){
+  const del = {...(R.deleted||{})}; for(const k in (L.deleted||{})) del[k] = Math.max(del[k]||0, L.deleted[k]);
+  const out = Object.assign(blank(), R, {lastBackup:L.lastBackup, deleted:del});
+  COLS.forEach(k => { out[k] = pickNewer(R[k], L[k], del); });
+  out.goals.forEach(g => { const lg=(L.goals||[]).find(x=>x.id===g.id), rg=(R.goals||[]).find(x=>x.id===g.id); g.moves = pickNewer(rg&&rg.moves, lg&&lg.moves, del); });
+  const rates = {...(R.rates||{})};
+  for(const k in (L.rates||{})){ const a=L.rates[k], b=rates[k]; if(!b || String(a.t||'') > String(b.t||'')) rates[k]=a; }
+  out.rates = rates;
+  out.ratesAt = [L.ratesAt, R.ratesAt].filter(Boolean).sort().pop() || null;
+  return out;
+}
+
+/* ---------- eşitleme döngüsü ---------- */
+const ST_TXT = {ok:'Eşitlendi', pending:'Gönderilmeyi bekliyor', busy:'Eşitleniyor…', err:'Eşitleme hatası', offline:'Çevrimdışı – internet gelince gönderilecek', off:'Kapalı'};
+function cloudBadge(){ return `<button class="gear cloud ${syncState}" aria-label="Ortak kullanım: ${ST_TXT[syncState]||''}" onclick="go('ayar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.5a4 4 0 00.6-7.96A6 6 0 006.3 9.1 4.5 4.5 0 007 18z"/></svg><i></i></button>`; }
+function syncInfoHtml(){ return `<div class="sync-st ${syncState}"><s></s><span>${ST_TXT[syncState]||''}</span></div>
+  <div class="small mut" style="margin-top:6px">Son eşitleme: <b>${SY&&SY.last?ago(SY.last):'—'}</b>${syncErr&&syncState==='err'?`<br><span style="color:var(--exp)">${esc(syncErr)}</span>`:''}</div>`; }
+function setSync(st, err){
+  syncState = st; syncErr = err||'';
+  document.querySelectorAll('.cloud').forEach(el => el.outerHTML = cloudBadge());
+  const si = $('syncInfo'); if(si) si.innerHTML = syncInfoHtml();
+}
+function syncAfterSave(){
+  if(!syncOn()) return;
+  localRev++; SY.pending = true; sySave(); setSync('pending');
+  clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 400);
+}
+function applyRemote(remote){
+  const merged = mergeStates(S, remote.data || {});
+  S = merged; recompute(); store(); BASE = clone(S);
+  SY.ver = +remote.version; sySave();
+  render();
+}
+function syncNow(){
+  if(!syncOn()) return Promise.resolve();
+  if(syncBusy){ syncAgain = true; return syncBusy; }
+  syncBusy = (async () => {
+    try{
+      setSync('busy');
+      for(let i=0; i<5; i++){
+        const rv = await remoteVersion();
+        if(rv < 0) throw new Error('Aile hesabı bulunamadı. Davet kodunu kontrol edin.');
+        if(rv !== SY.ver){
+          if(sheetOpen()){ deferredPull = true; break; }      // form açıkken ekranı değiştirme
+          const remote = await remoteGet();
+          if(!remote) throw new Error('Aile hesabı bulunamadı.');
+          if(sheetOpen()){ deferredPull = true; break; }
+          applyRemote(remote);
+        }
+        if(!SY.pending) break;
+        const rev = localRev;
+        const nv = await remotePut(SY.ver);
+        if(nv > 0){ SY.ver = nv; if(rev === localRev) SY.pending = false; sySave(); if(!SY.pending) break; }
+        // nv = -1: diğer telefon araya girdi → döngü başa döner, birleştirip tekrar dener
+      }
+      SY.last = new Date().toISOString(); sySave();
+      setSync(SY.pending ? 'pending' : 'ok');
+    }catch(e){
+      setSync(navigator.onLine===false || /ulaşılamadı|Zaman aşımı/.test(e.message) ? 'offline' : 'err', e.message);
+    }finally{
+      syncBusy = null;
+      if(syncAgain){ syncAgain = false; setTimeout(syncNow, 50); }
+    }
+  })();
+  return syncBusy;
+}
+
+/* ---------- davet kodu ---------- */
+function b64u(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function unb64u(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return decodeURIComponent(escape(atob(s))); }
+function genCode(){ const a = new Uint8Array(18); crypto.getRandomValues(a); return 'czd' + btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+const makeInvite = () => 'CUZDANIM-' + b64u(JSON.stringify({u:SY.url, k:SY.key, c:SY.code}));
+function parseInvite(txt){
+  const m = String(txt||'').replace(/\s+/g,'').match(/CUZDANIM-([A-Za-z0-9_-]+)/);
+  if(!m) throw new Error('Davet kodu tanınmadı');
+  const o = JSON.parse(unb64u(m[1]));
+  if(!o.u || !o.k || !o.c) throw new Error('Davet kodu eksik');
+  return {url:normUrl(o.u), key:o.k, code:o.c};
+}
+async function copyText(t, ta){
+  try{ await navigator.clipboard.writeText(t); toast('Kopyalandı ✓'); }
+  catch(e){ if(ta){ ta.removeAttribute('readonly'); ta.focus(); ta.select(); ta.setSelectionRange(0, 99999); try{ document.execCommand('copy'); toast('Kopyalandı ✓'); }catch(_){ toast('Metni seçip kopyalayın'); } ta.setAttribute('readonly',''); } }
+}
+
+/* ---------- ayarlar kartı ve pencereler ---------- */
+function syncCard(){
+  if(!syncOn()) return `<div class="card"><h2>👨‍👩‍👧 Ortak kullanım</h2>
+    <p class="mut small" style="margin-top:0">Eşinizle aynı verileri kullanın: biriniz bir kayıt girdiğinde diğerinin telefonunda da görünür. Giriş veya şifre yok; her telefon <b>bir kez</b> bağlanır ve hep tanınır.</p>
+    <div class="btns"><button class="btn g" onclick="setupSheet()">Aile hesabı oluştur</button><button class="btn" onclick="joinSheet()">Davet koduyla katıl</button></div>
+    <div class="hint">Aile hesabını bir kişi oluşturur, diğeri davet koduyla katılır.</div></div>`;
+  return `<div class="card"><h2>👨‍👩‍👧 Ortak kullanım</h2><div id="syncInfo">${syncInfoHtml()}</div>
+    <div class="btns"><button class="btn g" onclick="inviteSheet()">Eşimi davet et</button><button class="btn" onclick="syncNow()">↻ Şimdi eşitle</button></div>
+    <div class="btns"><button class="btn d" onclick="unlinkSync()">Bu telefonun bağlantısını kaldır</button></div>
+    <div class="hint">Değişiklikler birkaç saniye içinde gönderilir; diğer telefon uygulama açıkken 15 saniyede bir, açıldığında da hemen kontrol eder.</div></div>`;
+}
+function setupSheet(){
+  let src = 'local', startData = null;
+  const summary = d => `${d.tx.length} hareket · ${d.loans.length} kredi · ${d.cards.length} kart · ${(d.assets||[]).length} varlık · ${(d.goals||[]).length} kumbara`;
+  openSheet(`<h2>👨‍👩‍👧 Aile hesabı oluştur</h2>
+    <div class="small mut">Bu kurulum bir kez yapılır. Ücretsiz Supabase hesabı gerekir.</div>
+    <ol class="steps">
+      <li><b>supabase.com</b> → <i>Start your project</i> → GitHub ile giriş → <i>New project</i> (bölge: Frankfurt / Central EU).</li>
+      <li>Aşağıdaki düğmeyle SQL kodunu kopyalayın → Supabase'de <b>SQL Editor</b> → yapıştırın → <b>Run</b>.</li>
+      <li><b>Project Settings</b> → <b>Data API</b>'den <i>Project URL</i>'yi, <b>API Keys</b>'den <i>anon / publishable</i> anahtarını kopyalayıp aşağıya yapıştırın.</li>
+    </ol>
+    <button class="btn w" id="sqlB">📋 Kurulum SQL kodunu kopyala</button>
+    <textarea id="sqlT" class="code" rows="3" readonly style="margin-top:8px">${esc(SETUP_SQL)}</textarea>
+    <label>Project URL</label><input id="sU" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label>Anon / publishable key</label><input id="sK" placeholder="eyJ… veya sb_publishable_…" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label>Aile hesabının başlangıç verisi</label>
+    <div class="seg"><button id="srcL" class="on">Bu telefondaki veriler</button><button id="srcJ">JSON yedeğimden</button></div>
+    <div class="hint" id="srcI">${summary(S)}</div>
+    <div class="btns"><button class="btn g w" id="sC">Oluştur ve bağlan</button></div>
+    <div class="hint">⚠️ "service_role" anahtarını asla girmeyin; yalnızca anon / publishable anahtarı kullanın.</div>`);
+  $('sqlB').onclick = () => copyText(SETUP_SQL, $('sqlT'));
+  const setSrc = s => { src = s; $('srcL').classList.toggle('on', s==='local'); $('srcJ').classList.toggle('on', s==='json');
+    $('srcI').innerHTML = s==='local' ? summary(S) : (startData ? '✓ '+esc(startData._name)+' – '+summary(startData) : 'Yedek dosyası seçilmedi'); };
+  $('srcL').onclick = () => setSrc('local');
+  $('srcJ').onclick = () => { setSrc('json'); pickJSON((d,name) => { d._name = name; startData = d; setSrc('json'); }); };
+  $('sC').onclick = async () => {
+    const url = normUrl(val('sU')), key = val('sK').trim();
+    if(!/^https:\/\/[^\s]+\.[a-z]{2,}/i.test(url)) return toast('Project URL girin (https://… ile başlar)');
+    if(key.length < 20) return toast('Anon / publishable anahtarı girin');
+    if(/service_role|sb_secret_/.test(key) || (key.startsWith('eyJ') && /service_role/.test((()=>{ try{ return atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')); }catch(e){ return ''; } })())))
+      return alert('Bu gizli (service_role / secret) anahtar. Lütfen anon veya publishable anahtarı girin.');
+    if(src==='json' && !startData) return toast('Önce JSON yedeğini seçin');
+    const btn = $('sC'); btn.disabled = true; btn.textContent = 'Bağlanıyor…';
+    const oldS = S, cfg = {url, key, code:genCode(), ver:0, pending:false};
+    try{
+      if(src==='json'){ const d = clone(startData); delete d._name; S = Object.assign(blank(), d); }
+      recompute(); S.deleted = S.deleted || {};
+      const nv = await remotePut(0, cfg);
+      if(nv !== 1) throw new Error('Hesap oluşturulamadı');
+      SY = {...cfg, ver:1, last:new Date().toISOString()}; sySave(); store(); BASE = clone(S);
+      closeSheet(); setSync('ok'); render(); toast('Aile hesabı oluşturuldu ✓');
+      setTimeout(inviteSheet, 400);
+    }catch(e){
+      S = oldS; SY = null; btn.disabled = false; btn.textContent = 'Oluştur ve bağlan';
+      alert('Bağlantı kurulamadı: ' + e.message + '\n\nURL ve anahtarı, ayrıca SQL kodunun çalıştırıldığını kontrol edin.');
+    }
+  };
+}
+function joinSheet(){
+  openSheet(`<h2>👨‍👩‍👧 Davet koduyla katıl</h2>
+    <div class="small mut">Eşinizin gönderdiği davet kodunu yapıştırın. Bu işlem bir kez yapılır; sonra uygulama hep tanır.</div>
+    <label>Davet kodu</label><textarea id="jC" class="code" rows="5" placeholder="CUZDANIM-…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <div class="hint">Bu telefondaki mevcut veriler, aile hesabındaki verilerle değiştirilir.</div>
+    <div class="btns"><button class="btn g w" id="jS">Katıl</button></div>`);
+  $('jS').onclick = async () => {
+    let cfg; try{ cfg = parseInvite(val('jC')); }catch(e){ return toast(e.message); }
+    const btn = $('jS'); btn.disabled = true; btn.textContent = 'Bağlanıyor…';
+    try{
+      const remote = await remoteGet(cfg);
+      if(!remote) throw new Error('Bu koda ait aile hesabı bulunamadı');
+      const hasLocal = S.tx.length || S.loans.length || S.cards.length || S.assets.length || S.goals.length;
+      if(hasLocal && !confirm('Bu telefondaki veriler aile hesabındaki verilerle değiştirilecek. Devam edilsin mi?')){ btn.disabled=false; btn.textContent='Katıl'; return; }
+      const lb = S.lastBackup;
+      S = Object.assign(blank(), remote.data, {lastBackup:lb}); recompute(); store(); BASE = clone(S);
+      SY = {...cfg, ver:+remote.version, pending:false, last:new Date().toISOString()}; sySave();
+      closeSheet(); tab = 'ozet'; setSync('ok'); render(); toast('Aile hesabına bağlandı ✓');
+    }catch(e){
+      btn.disabled = false; btn.textContent = 'Katıl';
+      alert('Katılınamadı: ' + e.message);
+    }
+  };
+}
+function inviteSheet(){
+  if(!syncOn()) return;
+  const inv = makeInvite();
+  openSheet(`<h2>Eşinizi davet edin</h2>
+    <ol class="steps">
+      <li>Bu kodu eşinize gönderin.</li>
+      <li>Eşiniz uygulamayı <b>kendi telefonunda ana ekrandaki simgeden</b> açsın.</li>
+      <li>⚙️ → <b>Ortak kullanım</b> → <b>Davet koduyla katıl</b> → kodu yapıştırıp <b>Katıl</b>'a dokunsun.</li>
+    </ol>
+    <textarea id="iC" class="code" rows="5" readonly>${inv}</textarea>
+    <div class="btns"><button class="btn g" id="iS">Paylaş</button><button class="btn" id="iK">Kopyala</button></div>
+    <div class="hint">🔒 Bu kod aile hesabınızın anahtarıdır; yalnızca eşinizle paylaşın. Telefonun verisi silinirse aynı kodla yeniden bağlanabilirsiniz, bu yüzden Notlar'a kaydetmeniz iyi olur.</div>`);
+  $('iK').onclick = () => copyText(inv, $('iC'));
+  $('iS').onclick = async () => { try{ if(navigator.share) await navigator.share({text:'Cüzdanım aile davet kodu:\n'+inv}); else copyText(inv, $('iC')); }catch(e){} };
+}
+function unlinkSync(){
+  if(!confirm('Bu telefonun aile hesabıyla bağlantısı kaldırılsın mı? Veriler bu telefonda kalır ama artık eşitlenmez.')) return;
+  SY = null; sySave(); setSync('off'); render(); toast('Bağlantı kaldırıldı');
+}
 /* ================== ANA EKRAN SİMGESİ ================== */
 (function(){
   try{ const c=document.createElement('canvas'); c.width=c.height=180; const x=c.getContext('2d');
@@ -786,10 +1112,17 @@ function demo(){
     x.fillStyle='#fff'; x.font='bold 96px -apple-system,Arial'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('₺',90,96);
     $('touchIcon').href=c.toDataURL('image/png'); }catch(e){}
 })();
+/* ================== BAŞLAT ================== */
 S = load(); curMonth = today().slice(0,7);
+recompute(); store(); BASE = clone(S);
+if(syncOn()) syncState = SY.pending ? 'pending' : 'ok';
 render();
 if(S.assets.length) autoRates();
-document.addEventListener('visibilitychange', () => { if(!document.hidden && (S.assets.length || tab==='birikim')) autoRates(); });
+if(syncOn()) syncNow();
+setInterval(() => { if(syncOn() && !document.hidden) syncNow(); }, 15000);
+document.addEventListener('visibilitychange', () => { if(document.hidden) return; if(syncOn()) syncNow(); if(S.assets.length || tab==='birikim') autoRates(); });
+window.addEventListener('online', () => { if(syncOn()) syncNow(); });
+window.addEventListener('focus', () => { if(syncOn()) syncNow(); });
 </script>
 </body>
 </html>
